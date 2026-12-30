@@ -4,6 +4,20 @@ A personal AI assistant that remembers useful information across conversations a
 
 Built with Python, Streamlit, Mem0, and Qdrant.
 
+🌐 **[Live Project Showcase](https://sanjaysrivastav56.github.io/RecallAI-Self_Learning_Project/)**
+
+---
+
+## Screenshots
+
+| Chat Interface | Settings |
+|:-:|:-:|
+| ![Chat Page](screenshots/chat_page.jpg) | ![Settings Page](screenshots/settings_page.jpg) |
+
+| Settings — Model & Data Management |
+|:-:|
+| ![Settings Bottom](screenshots/settings_bottom.jpg) |
+
 ---
 
 ## Features
@@ -255,13 +269,9 @@ A static showcase page can be hosted on GitHub Pages. The Streamlit app itself n
 
 ### Streamlit Community Cloud (free hosting)
 
-1. Push the repository to GitHub
-2. Go to [share.streamlit.io](https://share.streamlit.io)
-3. Connect your GitHub repository
-4. Add your API keys as secrets in the Streamlit Cloud dashboard
-5. Deploy
+See the full **[Deployment Guide](DEPLOYMENT.md)** for step-by-step instructions.
 
-**Note**: Streamlit Cloud's free tier spins down after inactivity. Memory data may not persist across cold starts on the free tier. For reliable persistence, run the app locally or on a dedicated server.
+**Note**: Streamlit Cloud's free tier spins down after inactivity. Memory data may not persist across cold starts on the free tier. For reliable persistence, run the app locally or use Qdrant Cloud (free tier).
 
 ---
 
