@@ -1,0 +1,112 @@
+{
+  "description": "Evaluation dataset for RecallAI memory system",
+  "test_scenarios": [
+    {
+      "id": "mem_store_basic",
+      "name": "Basic memory storage",
+      "description": "Store a simple fact and verify it persists",
+      "messages": [
+        {"role": "user", "content": "My name is Sanjay and I live in Hyderabad."},
+        {"role": "assistant", "content": "Nice to meet you, Sanjay! Hyderabad is a great city."}
+      ],
+      "expected_memories": ["name is Sanjay", "lives in Hyderabad"],
+      "search_query": "What is the user's name and city?",
+      "type": "storage"
+    },
+    {
+      "id": "mem_store_preference",
+      "name": "Preference storage",
+      "description": "Store user preferences from conversation",
+      "messages": [
+        {"role": "user", "content": "I prefer Python over Java for backend development. I also love using VS Code."},
+        {"role": "assistant", "content": "Python is a great choice for backend work, and VS Code is an excellent editor!"}
+      ],
+      "expected_memories": ["prefers Python", "uses VS Code"],
+      "search_query": "What programming language does the user prefer?",
+      "type": "storage"
+    },
+    {
+      "id": "mem_retrieve_relevant",
+      "name": "Relevant retrieval",
+      "description": "Retrieve only relevant memories for a query",
+      "setup_memories": [
+        "User likes cricket and watches IPL.",
+        "User is allergic to peanuts.",
+        "User works as a data engineer."
+      ],
+      "search_query": "What sports does the user follow?",
+      "expected_relevant": ["cricket", "IPL"],
+      "expected_irrelevant": ["peanuts", "data engineer"],
+      "type": "retrieval"
+    },
+    {
+      "id": "mem_update_correction",
+      "name": "Memory correction",
+      "description": "Update a memory when the user corrects information",
+      "initial_messages": [
+        {"role": "user", "content": "I work at Infosys as a software developer."},
+        {"role": "assistant", "content": "Infosys is a leading tech company."}
+      ],
+      "correction_messages": [
+        {"role": "user", "content": "Actually, I recently switched to TCS. I no longer work at Infosys."},
+        {"role": "assistant", "content": "Got it! I'll remember that you now work at TCS."}
+      ],
+      "search_query": "Where does the user work?",
+      "expected_after_correction": ["TCS"],
+      "expected_not_present": ["Infosys"],
+      "type": "update"
+    },
+    {
+      "id": "mem_no_duplicates",
+      "name": "Duplicate prevention",
+      "description": "Avoid creating duplicate memories for repeated information",
+      "messages_round1": [
+        {"role": "user", "content": "I have a dog named Bruno."},
+        {"role": "assistant", "content": "Bruno sounds like a great companion!"}
+      ],
+      "messages_round2": [
+        {"role": "user", "content": "My dog Bruno loves going to the park."},
+        {"role": "assistant", "content": "Park walks are great for dogs!"}
+      ],
+      "search_query": "Tell me about the user's pet.",
+      "max_expected_memories": 2,
+      "type": "deduplication"
+    },
+    {
+      "id": "mem_delete",
+      "name": "Memory deletion",
+      "description": "Delete a specific memory and confirm it is gone",
+      "setup_message": [
+        {"role": "user", "content": "My favourite movie is Interstellar."},
+        {"role": "assistant", "content": "Interstellar is a masterpiece!"}
+      ],
+      "search_query": "What is the user's favourite movie?",
+      "type": "deletion"
+    },
+    {
+      "id": "mem_cross_session",
+      "name": "Cross-session persistence",
+      "description": "Memories survive service restart",
+      "messages": [
+        {"role": "user", "content": "I am learning machine learning and deep learning."},
+        {"role": "assistant", "content": "That's exciting! ML and DL are transformative fields."}
+      ],
+      "search_query": "What is the user studying?",
+      "expected_memories": ["machine learning", "deep learning"],
+      "type": "persistence"
+    },
+    {
+      "id": "mem_contextual_response",
+      "name": "Contextual response quality",
+      "description": "Response should use memories to personalise the answer",
+      "setup_memories": [
+        "User is a vegetarian.",
+        "User enjoys South Indian cuisine."
+      ],
+      "prompt": "Can you suggest what I should cook for dinner tonight?",
+      "expected_in_response": ["vegetarian"],
+      "unexpected_in_response": ["chicken", "beef", "pork"],
+      "type": "response_quality"
+    }
+  ]
+}
