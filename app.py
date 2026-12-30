@@ -32,22 +32,24 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     :root {
-        --accent: #667eea;
-        --accent-light: #8b9cf7;
-        --accent-glow: rgba(102,126,234,0.3);
-        --surface: rgba(26,28,35,0.7);
-        --surface-solid: #1a1c23;
-        --border: rgba(255,255,255,0.08);
-        --text-muted: #9ca3af;
+        --accent: #10b981;
+        --accent-light: #34d399;
+        --accent-glow: rgba(16,185,129,0.3);
+        --teal: #14b8a6;
+        --cyan: #06b6d4;
+        --surface: rgba(21,25,33,0.7);
+        --surface-solid: #151921;
+        --border: rgba(255,255,255,0.07);
+        --text-muted: #8b95a5;
         --green: #34d399;
-        --amber: #fbbf24;
+        --amber: #f59e0b;
     }
 
     .block-container { max-width: 920px; padding-top: 2rem; }
 
     /* Sidebar styling */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #13141a 0%, #1a1c24 100%);
+        background: linear-gradient(180deg, #0c0f14 0%, #131720 100%);
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
         padding-top: 0;
@@ -55,7 +57,7 @@ st.markdown(
 
     /* Brand header in sidebar */
     .sidebar-brand {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
         margin: -1rem -1rem 1.2rem -1rem;
         padding: 1.5rem 1.2rem;
         border-radius: 0 0 16px 16px;
@@ -91,7 +93,7 @@ st.markdown(
     .stat-card .stat-value {
         font-size: 1.5rem;
         font-weight: 700;
-        color: var(--accent-light);
+        color: var(--accent);
     }
     .stat-card .stat-label {
         font-size: 0.72rem;
@@ -104,7 +106,7 @@ st.markdown(
 
     /* Chat header */
     .chat-header {
-        background: linear-gradient(135deg, rgba(102,126,234,0.12) 0%, rgba(118,75,162,0.08) 100%);
+        background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(6,182,212,0.06) 100%);
         border: 1px solid var(--border);
         border-radius: 16px;
         padding: 24px 28px;

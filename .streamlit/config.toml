@@ -3,10 +3,10 @@ gatherUsageStats = false
 
 [theme]
 base = "dark"
-primaryColor = "#667eea"
-backgroundColor = "#0f1117"
-secondaryBackgroundColor = "#1a1c23"
-textColor = "#e6e8ed"
+primaryColor = "#10b981"
+backgroundColor = "#0c0f14"
+secondaryBackgroundColor = "#151921"
+textColor = "#e4e7ec"
 font = "sans serif"
 
 [server]

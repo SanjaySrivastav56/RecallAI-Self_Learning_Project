@@ -7,20 +7,22 @@
     <meta name="description" content="RecallAI is a personal AI assistant that remembers useful information across conversations using Mem0, Qdrant and Streamlit.">
     <style>
         :root {
-            --bg: #0f1117;
-            --surface: #1a1c23;
-            --surface-hover: #22252e;
-            --border: #2d3039;
-            --text: #e6e8ed;
-            --text-muted: #9ca3af;
-            --accent: #667eea;
-            --accent-light: #8b9cf7;
-            --accent-bg: rgba(102, 126, 234, 0.12);
-            --green: #34d399;
-            --green-bg: rgba(52, 211, 153, 0.12);
-            --amber: #fbbf24;
-            --amber-bg: rgba(251, 191, 36, 0.12);
-            --coral: #f87171;
+            --bg: #0c0f14;
+            --surface: #151921;
+            --surface-hover: #1c2130;
+            --border: rgba(255,255,255,0.07);
+            --text: #e4e7ec;
+            --text-muted: #8b95a5;
+            --accent: #10b981;
+            --accent-light: #34d399;
+            --accent-bg: rgba(16, 185, 129, 0.1);
+            --teal: #14b8a6;
+            --teal-bg: rgba(20, 184, 166, 0.1);
+            --cyan: #06b6d4;
+            --cyan-bg: rgba(6, 182, 212, 0.1);
+            --slate: #64748b;
+            --warm: #f59e0b;
+            --warm-bg: rgba(245, 158, 11, 0.1);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,9 +38,10 @@
 
         /* Header */
         header {
-            padding: 80px 0 60px;
+            padding: 80px 0 64px;
             text-align: center;
             border-bottom: 1px solid var(--border);
+            background: radial-gradient(ellipse at 50% 120%, rgba(16,185,129,0.06) 0%, transparent 60%);
         }
 
         header .badge {
@@ -47,25 +50,32 @@
             color: var(--accent-light);
             font-size: 13px;
             font-weight: 500;
-            padding: 4px 14px;
+            padding: 5px 16px;
             border-radius: 20px;
             margin-bottom: 20px;
+            border: 1px solid rgba(16,185,129,0.15);
         }
 
         header h1 {
-            font-size: 48px;
+            font-size: 52px;
             font-weight: 700;
-            letter-spacing: -1px;
+            letter-spacing: -1.5px;
             margin-bottom: 16px;
         }
 
-        header h1 span { color: var(--accent); }
+        header h1 span {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
         header p {
-            font-size: 19px;
+            font-size: 18px;
             color: var(--text-muted);
-            max-width: 600px;
+            max-width: 580px;
             margin: 0 auto 32px;
+            line-height: 1.7;
         }
 
         .header-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -74,29 +84,33 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 24px;
-            border-radius: 8px;
+            padding: 11px 24px;
+            border-radius: 10px;
             text-decoration: none;
             font-size: 15px;
             font-weight: 500;
-            transition: background 0.2s, transform 0.1s;
+            transition: all 0.2s;
         }
 
         .btn:active { transform: scale(0.97); }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-light); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.25);
+        }
+        .btn-primary:hover { box-shadow: 0 6px 24px rgba(16,185,129,0.35); }
         .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-        .btn-secondary:hover { background: var(--surface-hover); }
+        .btn-secondary:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.12); }
 
         /* Sections */
-        section { padding: 64px 0; }
+        section { padding: 72px 0; }
         section + section { border-top: 1px solid var(--border); }
 
         .section-label {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 2px;
             color: var(--accent);
             margin-bottom: 12px;
         }
@@ -104,56 +118,61 @@
         section h2 {
             font-size: 32px;
             font-weight: 600;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
         }
 
-        section > .container > p {
+        section > .container > p.section-desc {
             color: var(--text-muted);
-            font-size: 17px;
+            font-size: 16px;
             margin-bottom: 40px;
-            max-width: 640px;
+            max-width: 560px;
+            line-height: 1.6;
         }
 
         /* Feature cards */
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
         }
 
         .feature-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px;
-            transition: border-color 0.2s;
+            border-radius: 14px;
+            padding: 26px;
+            transition: border-color 0.25s, transform 0.15s;
         }
 
-        .feature-card:hover { border-color: var(--accent); }
+        .feature-card:hover {
+            border-color: rgba(16,185,129,0.3);
+            transform: translateY(-2px);
+        }
 
         .feature-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
             margin-bottom: 16px;
         }
+        .feature-icon svg { width: 22px; height: 22px; }
 
-        .feature-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
-        .feature-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+        .icon-accent { background: var(--accent-bg); color: var(--accent-light); }
+        .icon-teal { background: var(--teal-bg); color: var(--teal); }
+        .icon-cyan { background: var(--cyan-bg); color: var(--cyan); }
 
-        .icon-purple { background: var(--accent-bg); }
-        .icon-green { background: var(--green-bg); }
-        .icon-amber { background: var(--amber-bg); }
+        .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .feature-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; }
 
         /* Architecture */
         .arch-diagram {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 32px;
             overflow-x: auto;
         }
@@ -161,104 +180,94 @@
         .arch-diagram pre {
             font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
             font-size: 13px;
-            line-height: 1.5;
+            line-height: 1.55;
             color: var(--text-muted);
             white-space: pre;
         }
 
         .arch-diagram pre .hl { color: var(--accent-light); }
-        .arch-diagram pre .hl-green { color: var(--green); }
-        .arch-diagram pre .hl-amber { color: var(--amber); }
+        .arch-diagram pre .hl-teal { color: var(--teal); }
+        .arch-diagram pre .hl-cyan { color: var(--cyan); }
 
         /* Tech stack */
         .tech-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
         }
 
         .tech-item {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 16px 20px;
+            padding: 14px 18px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            transition: border-color 0.2s;
         }
+        .tech-item:hover { border-color: rgba(16,185,129,0.25); }
 
         .tech-dot {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             flex-shrink: 0;
         }
 
-        .tech-item .label { font-size: 15px; font-weight: 500; }
-        .tech-item .role { font-size: 12px; color: var(--text-muted); }
+        .tech-item .label { font-size: 14px; font-weight: 500; }
+        .tech-item .role { font-size: 11px; color: var(--text-muted); }
 
         /* Workflow */
-        .workflow-steps {
-            display: grid;
-            gap: 2px;
-        }
+        .workflow-steps { display: grid; gap: 3px; }
 
         .workflow-step {
             display: flex;
             align-items: flex-start;
             gap: 16px;
-            padding: 16px 20px;
+            padding: 18px 22px;
             background: var(--surface);
-            border-radius: 8px;
+            border-radius: 10px;
+            transition: background 0.2s;
         }
+        .workflow-step:hover { background: var(--surface-hover); }
 
         .step-num {
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             background: var(--accent-bg);
             color: var(--accent-light);
+            border: 1px solid rgba(16,185,129,0.2);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             flex-shrink: 0;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
-        .step-content h4 { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+        .step-content h4 { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
         .step-content p { font-size: 13px; color: var(--text-muted); }
 
-        /* Quickstart */
-        .code-block {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px 24px;
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
-            font-size: 14px;
-            line-height: 1.7;
-            overflow-x: auto;
-            color: var(--text-muted);
-        }
-
-        .code-block .cmd { color: var(--green); }
-        .code-block .comment { color: #6b7280; }
-
         /* Providers */
-        .provider-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+        .provider-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
         .provider-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 24px;
+            transition: border-color 0.2s;
         }
+        .provider-card:hover { border-color: rgba(16,185,129,0.25); }
 
         .provider-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
-        .provider-card .cost { font-size: 13px; color: var(--green); font-weight: 500; margin-bottom: 10px; }
-        .provider-card p { font-size: 14px; color: var(--text-muted); }
+        .provider-card .cost { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+        .provider-card .cost.free { color: var(--accent-light); }
+        .provider-card .cost.paid { color: var(--warm); }
+        .provider-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
 
         /* Footer */
         footer {
@@ -269,17 +278,18 @@
             font-size: 14px;
         }
 
-        footer a { color: var(--accent); text-decoration: none; }
+        footer a { color: var(--accent-light); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
 
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             header { padding: 48px 0 40px; }
-            header h1 { font-size: 32px; }
+            header h1 { font-size: 36px; }
             header p { font-size: 16px; }
             section { padding: 48px 0; }
             section h2 { font-size: 24px; }
             .features-grid { grid-template-columns: 1fr; }
             .tech-grid { grid-template-columns: 1fr 1fr; }
+            .provider-cards { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -289,13 +299,15 @@
     <div class="container">
         <div class="badge">AI + Persistent Memory</div>
         <h1>Recall<span>AI</span></h1>
-        <p>A self-learning personal AI assistant that remembers useful information across conversations and uses it to give increasingly personalised responses.</p>
+        <p>A self-learning personal AI assistant that remembers useful information across conversations and delivers increasingly personalised responses.</p>
         <div class="header-links">
             <a href="https://github.com/SanjaySrivastav56/RecallAI-Self_Learning_Project" class="btn btn-primary">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                Source code
+                View source
             </a>
-            <a href="#quickstart" class="btn btn-secondary">Quick start</a>
+            <a href="https://github.com/SanjaySrivastav56/RecallAI-Self_Learning_Project/blob/main/README.md" class="btn btn-secondary">
+                Documentation
+            </a>
         </div>
     </div>
 </header>
@@ -304,35 +316,47 @@
     <div class="container">
         <div class="section-label">Core features</div>
         <h2>What RecallAI does</h2>
-        <p>Built with Mem0 and Qdrant for intelligent memory management, RecallAI learns from every conversation.</p>
+        <p class="section-desc">Built with Mem0 and Qdrant for intelligent memory management, RecallAI learns from every conversation.</p>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon icon-purple">&#128172;</div>
+                <div class="feature-icon icon-accent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="10" r="1"/><circle cx="8" cy="10" r="1"/><circle cx="16" cy="10" r="1"/></svg>
+                </div>
                 <h3>AI chat with memory</h3>
                 <p>Natural conversation with any LLM provider. Memories are automatically retrieved and injected as context for personalised responses.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon icon-green">&#129504;</div>
+                <div class="feature-icon icon-teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="10" y1="24" x2="14" y2="24"/></svg>
+                </div>
                 <h3>Automatic memory extraction</h3>
                 <p>Mem0 identifies useful facts, preferences and corrections from conversations and stores them without manual tagging.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon icon-amber">&#128269;</div>
+                <div class="feature-icon icon-cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+                </div>
                 <h3>Semantic retrieval</h3>
                 <p>Qdrant vector search finds relevant memories based on meaning, not keyword matching. Recalls context even when phrased differently.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon icon-purple">&#128260;</div>
+                <div class="feature-icon icon-accent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>
+                </div>
                 <h3>Smart updates</h3>
                 <p>Corrections replace outdated information. Duplicates are detected and merged. The memory stays clean and current.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon icon-green">&#128202;</div>
+                <div class="feature-icon icon-teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
                 <h3>Memory dashboard</h3>
                 <p>View, search, edit and delete stored memories. Full transparency over what the assistant remembers about you.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon icon-amber">&#128274;</div>
+                <div class="feature-icon icon-cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
                 <h3>Privacy controls</h3>
                 <p>Clear conversation history or wipe all memories at any time. API keys stay in your .env file, never in the codebase.</p>
             </div>
@@ -344,7 +368,7 @@
     <div class="container">
         <div class="section-label">Architecture</div>
         <h2>How it works</h2>
-        <p>The memory workflow: receive a message, retrieve relevant memories, generate a response, then extract and store new information.</p>
+        <p class="section-desc">The memory workflow: receive a message, retrieve relevant memories, generate a response, then extract and store new information.</p>
         <div class="arch-diagram">
 <pre>
   <span class="hl">User</span>
@@ -353,11 +377,11 @@
 <span class="hl">Streamlit frontend</span>  ───  app.py + pages/
     |          |             |
     v          v             v
- <span class="hl-green">Chat</span>     <span class="hl-green">Memory</span>       <span class="hl-green">Settings</span>
- <span class="hl-green">page</span>   <span class="hl-green">dashboard</span>       <span class="hl-green">page</span>
+ <span class="hl-teal">Chat</span>     <span class="hl-teal">Memory</span>       <span class="hl-teal">Settings</span>
+ <span class="hl-teal">page</span>   <span class="hl-teal">dashboard</span>       <span class="hl-teal">page</span>
     |          |
     v          v
-<span class="hl-amber">Chat engine</span>  &lt;──&gt;  <span class="hl-amber">Memory manager</span>
+<span class="hl-cyan">Chat engine</span>  &lt;──&gt;  <span class="hl-cyan">Memory manager</span>
     |                     |
     v                     v
 <span class="hl">LLM provider</span>         <span class="hl">Mem0</span> ──&gt; <span class="hl">Qdrant</span>
@@ -414,27 +438,27 @@ Conversation history ──&gt; <span class="hl">SQLite</span>
             </div>
             <div class="tech-item">
                 <div class="tech-dot" style="background: var(--accent)"></div>
-                <div><div class="label">Mem0</div><div class="role">Memory management</div></div>
+                <div><div class="label">Mem0</div><div class="role">Memory layer</div></div>
             </div>
             <div class="tech-item">
                 <div class="tech-dot" style="background: #dc382c"></div>
                 <div><div class="label">Qdrant</div><div class="role">Vector storage</div></div>
             </div>
             <div class="tech-item">
-                <div class="tech-dot" style="background: var(--green)"></div>
-                <div><div class="label">OpenAI SDK</div><div class="role">Universal LLM client</div></div>
+                <div class="tech-dot" style="background: var(--teal)"></div>
+                <div><div class="label">OpenAI SDK</div><div class="role">LLM client</div></div>
             </div>
             <div class="tech-item">
-                <div class="tech-dot" style="background: var(--amber)"></div>
-                <div><div class="label">SQLite</div><div class="role">Conversation history</div></div>
+                <div class="tech-dot" style="background: var(--cyan)"></div>
+                <div><div class="label">SQLite</div><div class="role">Chat history</div></div>
             </div>
             <div class="tech-item">
                 <div class="tech-dot" style="background: #f97316"></div>
-                <div><div class="label">HuggingFace</div><div class="role">Free embeddings</div></div>
+                <div><div class="label">HuggingFace</div><div class="role">Embeddings</div></div>
             </div>
             <div class="tech-item">
                 <div class="tech-dot" style="background: #ef4444"></div>
-                <div><div class="label">Groq</div><div class="role">Free LLM inference</div></div>
+                <div><div class="label">Groq</div><div class="role">Free inference</div></div>
             </div>
         </div>
     </div>
@@ -444,50 +468,23 @@ Conversation history ──&gt; <span class="hl">SQLite</span>
     <div class="container">
         <div class="section-label">Providers</div>
         <h2>LLM provider options</h2>
-        <p>Choose the provider that fits your needs. Switch any time from the Settings page.</p>
+        <p class="section-desc">Choose the provider that fits your needs. Switch any time from the Settings page.</p>
         <div class="provider-cards">
             <div class="provider-card">
                 <h3>Groq</h3>
-                <div class="cost">Free (rate-limited)</div>
-                <p>Open-source models with fast inference. Default provider. Models: llama-3.3-70b-versatile, llama-3.1-8b-instant, mixtral-8x7b.</p>
+                <div class="cost free">Free (rate-limited)</div>
+                <p>Open-source models with fast inference. Default provider. Models include llama-3.3-70b-versatile and mixtral-8x7b.</p>
             </div>
             <div class="provider-card">
                 <h3>OpenAI</h3>
-                <div class="cost" style="color: var(--amber)">~$0.01-0.05 per conversation</div>
-                <p>Highest quality responses. Also provides premium embeddings. Models: gpt-4o-mini, gpt-4o, gpt-4-turbo.</p>
+                <div class="cost paid">~$0.01-0.05 per conversation</div>
+                <p>Highest quality responses. Also provides premium embeddings. Models include gpt-4o-mini and gpt-4o.</p>
             </div>
             <div class="provider-card">
                 <h3>Ollama</h3>
-                <div class="cost">Free (fully local)</div>
-                <p>Runs entirely on your hardware. No internet or API keys needed. Models: llama3.2, mistral, mixtral.</p>
+                <div class="cost free">Free (fully local)</div>
+                <p>Runs entirely on your hardware. No internet or API keys needed. Models include llama3.2 and mistral.</p>
             </div>
-        </div>
-    </div>
-</section>
-
-<section id="quickstart">
-    <div class="container">
-        <div class="section-label">Get started</div>
-        <h2>Quick start</h2>
-        <div class="code-block">
-<span class="comment"># Clone the repository</span>
-<span class="cmd">git clone https://github.com/SanjaySrivastav56/RecallAI-Self_Learning_Project.git</span>
-<span class="cmd">cd RecallAI-Self_Learning_Project</span>
-
-<span class="comment"># Create a virtual environment</span>
-<span class="cmd">python -m venv venv</span>
-<span class="cmd">venv\Scripts\activate</span>        <span class="comment"># Windows</span>
-<span class="cmd">source venv/bin/activate</span>     <span class="comment"># macOS / Linux</span>
-
-<span class="comment"># Install dependencies</span>
-<span class="cmd">pip install -r requirements.txt</span>
-
-<span class="comment"># Configure your API key (free at console.groq.com/keys)</span>
-<span class="cmd">cp .env.example .env</span>
-<span class="comment"># Edit .env and add your GROQ_API_KEY</span>
-
-<span class="comment"># Run the application</span>
-<span class="cmd">streamlit run app.py</span>
         </div>
     </div>
 </section>

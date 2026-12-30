@@ -22,13 +22,15 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     :root {
-        --accent: #667eea;
-        --accent-light: #8b9cf7;
-        --surface: rgba(26,28,35,0.7);
-        --border: rgba(255,255,255,0.08);
-        --text-muted: #9ca3af;
+        --accent: #10b981;
+        --accent-light: #34d399;
+        --teal: #14b8a6;
+        --cyan: #06b6d4;
+        --surface: rgba(21,25,33,0.7);
+        --border: rgba(255,255,255,0.07);
+        --text-muted: #8b95a5;
         --green: #34d399;
-        --amber: #fbbf24;
+        --amber: #f59e0b;
         --coral: #f87171;
     }
 
@@ -36,7 +38,7 @@ st.markdown(
 
     /* Page header */
     .page-header {
-        background: linear-gradient(135deg, rgba(102,126,234,0.12) 0%, rgba(118,75,162,0.08) 100%);
+        background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(6,182,212,0.06) 100%);
         border: 1px solid var(--border);
         border-radius: 16px;
         padding: 24px 28px;
