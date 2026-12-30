@@ -86,18 +86,29 @@ def save_env_key(key_name, value):
     os.environ[key_name] = value
 
 
+def _get_secret(key):
+    val = os.getenv(key, "")
+    if val:
+        return val
+    try:
+        import streamlit as st
+        return st.secrets.get(key, "")
+    except Exception:
+        return ""
+
+
 def get_api_key(provider):
     if provider == "groq":
-        return os.getenv("GROQ_API_KEY", "")
+        return _get_secret("GROQ_API_KEY")
     elif provider == "openai":
-        return os.getenv("OPENAI_API_KEY", "")
+        return _get_secret("OPENAI_API_KEY")
     elif provider == "ollama":
         return "ollama"
     return ""
 
 
 def _get_embedder_config():
-    openai_key = os.getenv("OPENAI_API_KEY", "")
+    openai_key = _get_secret("OPENAI_API_KEY")
     if openai_key:
         return (
             {
@@ -193,12 +204,12 @@ def get_chat_config(settings=None):
 
     configs = {
         "groq": {
-            "api_key": os.getenv("GROQ_API_KEY", ""),
+            "api_key": _get_secret("GROQ_API_KEY"),
             "base_url": "https://api.groq.com/openai/v1",
             "model": settings.get("groq_model", "llama-3.3-70b-versatile"),
         },
         "openai": {
-            "api_key": os.getenv("OPENAI_API_KEY", ""),
+            "api_key": _get_secret("OPENAI_API_KEY"),
             "base_url": "https://api.openai.com/v1",
             "model": settings.get("openai_model", "gpt-4o-mini"),
         },
