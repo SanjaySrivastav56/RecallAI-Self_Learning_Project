@@ -1,6 +1,7 @@
+import html
 import streamlit as st
-from config import load_settings, get_mem0_config
-from memory_manager import MemoryManager
+from config import is_public_mode
+from services import current_user_id, get_memory_manager
 
 st.set_page_config(page_title="RecallAI - Memories", page_icon="🧠", layout="wide")
 
@@ -133,22 +134,10 @@ st.markdown(
 # Init
 # ---------------------------------------------------------------------------
 
-def _config_fingerprint():
-    s = load_settings()
-    return f"{s['llm_provider']}_{s.get('groq_model','')}_{s.get('openai_model','')}_{s.get('ollama_model','')}"
-
-
-@st.cache_resource
-def _init_memory_manager(_key):
-    settings = load_settings()
-    return MemoryManager(get_mem0_config(settings))
-
-
-settings = load_settings()
-user_id = settings.get("user_id", "default_user")
+user_id = current_user_id()
 
 try:
-    mm = _init_memory_manager(_config_fingerprint())
+    mm = get_memory_manager()
 except Exception as e:
     st.error(f"Could not connect to the memory service: {e}")
     st.stop()
@@ -257,7 +246,7 @@ else:
         st.markdown(
             f"""
             <div class="mem-card">
-                <div class="mem-text">{mem_text}</div>
+                <div class="mem-text">{html.escape(mem_text)}</div>
                 <div class="mem-meta">{meta_html}</div>
             </div>
             """,
@@ -303,17 +292,18 @@ else:
 # ---------------------------------------------------------------------------
 # History viewer
 # ---------------------------------------------------------------------------
-st.divider()
-with st.expander("🕐 View memory change history"):
-    mem_id_input = st.text_input(
-        "Enter a memory ID to see its history",
-        label_visibility="collapsed",
-        placeholder="Paste a memory ID here...",
-    )
-    if mem_id_input:
-        history = mm.get_memory_history(mem_id_input)
-        if history:
-            for entry in history:
-                st.json(entry)
-        else:
-            st.info("No history found for this ID.")
+if not is_public_mode():
+    st.divider()
+    with st.expander("🕐 View memory change history"):
+        mem_id_input = st.text_input(
+            "Enter a memory ID to see its history",
+            label_visibility="collapsed",
+            placeholder="Paste a memory ID here...",
+        )
+        if mem_id_input:
+            history = mm.get_memory_history(mem_id_input)
+            if history:
+                for entry in history:
+                    st.json(entry)
+            else:
+                st.info("No history found for this ID.")

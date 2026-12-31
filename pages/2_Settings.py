@@ -1,5 +1,6 @@
 import os
 import streamlit as st
+from services import render_data_management
 from config import (
     load_settings,
     save_settings,
@@ -8,8 +9,8 @@ from config import (
     check_provider_ready,
     LLM_PROVIDER_INFO,
     DATA_DIR,
+    is_public_mode,
 )
-from conversation_store import ConversationStore
 
 st.set_page_config(page_title="RecallAI - Settings", page_icon="🧠", layout="wide")
 
@@ -177,6 +178,14 @@ settings = load_settings()
 # ---------------------------------------------------------------------------
 # LLM Provider Selection
 # ---------------------------------------------------------------------------
+
+if is_public_mode():
+    st.info(
+        "This is a shared demo, so the provider and API keys are managed by the owner. "
+        "You can delete your own data below."
+    )
+    render_data_management()
+    st.stop()
 
 st.markdown(
     '<div class="settings-section"><h3>🤖 LLM Provider</h3></div>',
@@ -351,39 +360,7 @@ if st.button("💾 Save Settings", type="primary", use_container_width=True):
 # Data management
 # ---------------------------------------------------------------------------
 
-st.markdown(
-    """
-    <div class="danger-zone">
-        <h3>🗑️ Data Management</h3>
-        <p>These actions cannot be undone. Proceed with caution.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-col1, col2 = st.columns(2)
-
-with col1:
-    if st.button("Clear conversation history", use_container_width=True):
-        cs = ConversationStore(str(DATA_DIR / "conversations.db"))
-        cs.clear_all()
-        if "messages" in st.session_state:
-            st.session_state.messages = []
-        st.success("Conversation history cleared.")
-
-with col2:
-    if st.button("Clear all memories", use_container_width=True):
-        from memory_manager import MemoryManager
-        from config import get_mem0_config
-
-        try:
-            mm = MemoryManager(get_mem0_config(settings))
-            if mm.delete_all_memories(settings.get("user_id", "default_user")):
-                st.success("All memories deleted.")
-            else:
-                st.error("Failed to delete memories.")
-        except Exception as e:
-            st.error(f"Error: {e}")
+render_data_management()
 
 # ---------------------------------------------------------------------------
 # System information

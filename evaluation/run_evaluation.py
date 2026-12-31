@@ -139,10 +139,14 @@ def run_persistence_test(mm, scenario):
     time.sleep(1)
 
     settings = load_settings()
+    # Local Qdrant allows one client per folder, so close it before reopening
+    mm.memory.vector_store.client.close()
     mm2 = MemoryManager(get_mem0_config(settings))
     if not mm2.available:
         log(False, scenario["id"], "Could not create second MemoryManager instance.")
         return
+
+    mm.memory = mm2.memory
 
     results = mm2.search_memories(scenario["search_query"], user_id=TEST_USER, limit=5)
     found_texts = " ".join(m.get("memory", "") for m in results).lower()

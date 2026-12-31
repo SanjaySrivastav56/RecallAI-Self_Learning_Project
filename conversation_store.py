@@ -29,8 +29,13 @@ class ConversationStore:
                     FOREIGN KEY (conversation_id) REFERENCES conversations(id)
                 )
             """)
+            columns = [r[1] for r in conn.execute("PRAGMA table_info(conversations)")]
+            if "user_id" not in columns:
+                conn.execute(
+                    "ALTER TABLE conversations ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user'"
+                )
 
-    def save_conversation(self, conv_id, messages, title=None):
+    def save_conversation(self, conv_id, messages, user_id, title=None):
         if not messages:
             return
         if title is None:
@@ -50,8 +55,8 @@ class ConversationStore:
             created = existing[0] if existing else now
 
             conn.execute(
-                "INSERT OR REPLACE INTO conversations (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)",
-                (conv_id, title, created, now),
+                "INSERT OR REPLACE INTO conversations (id, title, created_at, updated_at, user_id) VALUES (?, ?, ?, ?, ?)",
+                (conv_id, title, created, now, user_id),
             )
             conn.execute("DELETE FROM messages WHERE conversation_id = ?", (conv_id,))
             for msg in messages:
@@ -60,12 +65,12 @@ class ConversationStore:
                     (conv_id, msg["role"], msg["content"], msg.get("timestamp", now)),
                 )
 
-    def get_conversations(self, limit=20):
+    def get_conversations(self, user_id, limit=20):
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
-                "SELECT * FROM conversations ORDER BY updated_at DESC LIMIT ?",
-                (limit,),
+                "SELECT * FROM conversations WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?",
+                (user_id, limit),
             ).fetchall()
         return [dict(r) for r in rows]
 
@@ -83,10 +88,14 @@ class ConversationStore:
             conn.execute("DELETE FROM messages WHERE conversation_id = ?", (conv_id,))
             conn.execute("DELETE FROM conversations WHERE id = ?", (conv_id,))
 
-    def clear_all(self):
+    def clear_all(self, user_id):
         with sqlite3.connect(self.db_path) as conn:
-            conn.execute("DELETE FROM messages")
-            conn.execute("DELETE FROM conversations")
+            conn.execute(
+                "DELETE FROM messages WHERE conversation_id IN "
+                "(SELECT id FROM conversations WHERE user_id = ?)",
+                (user_id,),
+            )
+            conn.execute("DELETE FROM conversations WHERE user_id = ?", (user_id,))
 
     def count_conversations(self):
         with sqlite3.connect(self.db_path) as conn:

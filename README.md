@@ -84,7 +84,7 @@ User Message
 
 ---
 
-## Quick Start
+## Local Setup
 
 ### Prerequisites
 
@@ -139,7 +139,7 @@ The app opens at `http://localhost:8501`. Start chatting and RecallAI will begin
 
 - **Cost**: Free tier, rate-limited
 - **Setup**: Get a key at [console.groq.com/keys](https://console.groq.com/keys)
-- **Models**: llama-3.3-70b-versatile, llama-3.1-8b-instant
+- **Models**: openai/gpt-oss-120b, openai/gpt-oss-20b
 - **Embeddings**: Uses OpenAI if `OPENAI_API_KEY` is set, otherwise falls back to local HuggingFace model
 
 ### OpenAI

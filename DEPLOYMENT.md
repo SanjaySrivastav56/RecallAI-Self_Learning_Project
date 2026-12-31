@@ -18,7 +18,7 @@ This guide walks through deploying RecallAI to [Streamlit Community Cloud](https
 | **Sleep after inactivity** | Free-tier apps spin down after a few days of no visitors. The next visit triggers a cold start (takes ~1 minute). |
 | **Memory limit** | Free tier has ~1 GB RAM. The HuggingFace embedding model (~100 MB) plus PyTorch fits, but it is tight. |
 | **No Ollama** | Ollama requires a local GPU server, so it cannot run on Streamlit Cloud. Use Groq or OpenAI instead. |
-| **Single user** | Anyone who visits your URL shares the same memory store. This is fine for a portfolio demo, not for multi-user production. |
+| **Shared API key** | Every visitor uses your Groq key and its rate limits. Each visitor's memories and chat history are kept separate. |
 
 For persistent memories that survive cold starts, see the "Persistent Storage Options" section at the end.
 
@@ -79,20 +79,18 @@ Groq is the recommended provider for Streamlit Cloud because it is free and requ
 
 ### 3c. Add Secrets
 
-Before clicking Deploy, click **Advanced settings** and find the **Secrets** section. Paste:
+Before clicking Deploy, click **Advanced settings** and find the **Secrets** section. Paste your own values (never commit them to GitHub):
 
 ```toml
+PUBLIC_MODE = "true"
 GROQ_API_KEY = "gsk_your_actual_key_here"
+
+# Recommended, so memories survive restarts (see Persistent Storage below)
+QDRANT_URL = "https://your-cluster.cloud.qdrant.io"
+QDRANT_API_KEY = "your_qdrant_api_key"
 ```
 
-If you also have an OpenAI key (for higher quality embeddings):
-
-```toml
-GROQ_API_KEY = "gsk_your_actual_key_here"
-OPENAI_API_KEY = "sk-your_actual_key_here"
-```
-
-These are equivalent to your local `.env` file. The app reads them through `st.secrets`.
+`PUBLIC_MODE` keeps visitors apart and hides the key and model settings. A visitor's memories last for their browser session, unless they enter a private memory code in the sidebar to get them back later or on another device.
 
 ### 3d. Deploy
 
@@ -150,50 +148,20 @@ Three-dot menu → **Delete app**. This removes the deployment but not your GitH
 
 ## Persistent Storage Options
 
-By default, RecallAI uses local Qdrant (files on disk) and SQLite. On Streamlit Cloud these reset on every cold start, so memories are lost when the app sleeps.
+Streamlit Cloud's disk is temporary, so local Qdrant and SQLite data are lost when the app restarts.
 
-If you want memories to survive restarts, replace the local Qdrant path with a hosted vector database:
+### Option A: Qdrant Cloud (recommended for the hosted app)
 
-### Option A — Qdrant Cloud (recommended)
+1. Sign up at [cloud.qdrant.io](https://cloud.qdrant.io) and create a free cluster
+2. Copy the cluster URL and an API key
+3. Add `QDRANT_URL` and `QDRANT_API_KEY` to your Streamlit secrets
 
-Qdrant offers a free tier (1 GB storage, 1 cluster).
+No code change is needed. This keeps **memories**. Chat history is still stored in SQLite and resets on restart. Check Qdrant's current free-tier and inactivity rules before relying on it.
 
-1. Sign up at [cloud.qdrant.io](https://cloud.qdrant.io)
-2. Create a free cluster
-3. Note the **URL** (e.g. `https://abc123.us-east4-0.gcp.cloud.qdrant.io`) and **API key**
-4. Add to your Streamlit Cloud secrets:
+### Option B: Run locally
 
-```toml
-GROQ_API_KEY = "gsk_..."
-QDRANT_URL = "https://abc123.us-east4-0.gcp.cloud.qdrant.io"
-QDRANT_API_KEY = "your_qdrant_api_key"
-```
-
-5. Update the `get_mem0_config()` function in `config.py` to use the cloud URL:
-
-```python
-# Replace the local path config:
-"vector_store": {
-    "provider": "qdrant",
-    "config": {
-        "collection_name": "recallai_memories",
-        "url": _get_secret("QDRANT_URL"),
-        "api_key": _get_secret("QDRANT_API_KEY"),
-        "embedding_model_dims": embed_dims,
-    },
-},
-```
-
-This way memories persist in Qdrant Cloud even when Streamlit Cloud sleeps.
-
-### Option B — Run Locally
-
-For full persistence with zero cost, run the app on your own machine:
-
-```bash
-cd RecallAI-Self_Learning_Project
-.\venv\Scripts\Activate.ps1
-streamlit run app.py
+```powershell
+.\venv\Scripts\streamlit.exe run app.py
 ```
 
 All data stays in the `data/` folder on your disk.
@@ -216,7 +184,7 @@ Your `requirements.txt` must list all dependencies. The current file includes ev
 
 ```
 streamlit>=1.30.0
-mem0ai>=0.1.0
+mem0ai>=2.0,<3
 qdrant-client>=1.6.0
 openai>=1.0.0
 python-dotenv>=1.0.0

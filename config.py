@@ -14,7 +14,7 @@ SETTINGS_FILE = DATA_DIR / "settings.json"
 DEFAULT_SETTINGS = {
     "llm_provider": "groq",
     "user_id": "default_user",
-    "groq_model": "llama-3.3-70b-versatile",
+    "groq_model": "openai/gpt-oss-120b",
     "openai_model": "gpt-4o-mini",
     "ollama_model": "llama3.2",
     "ollama_url": "http://localhost:11434",
@@ -28,7 +28,7 @@ LLM_PROVIDER_INFO = {
         "description": "Free tier with fast inference. Uses open-source models.",
         "cost": "Free (rate-limited)",
         "requires": ["GROQ_API_KEY"],
-        "models": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
+        "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     },
     "openai": {
         "name": "OpenAI",
@@ -97,6 +97,27 @@ def _get_secret(key):
         return ""
 
 
+def is_public_mode():
+    flag = str(_get_secret("PUBLIC_MODE")).strip().lower()
+    if flag:
+        return flag in ("1", "true", "yes")
+    # Streamlit Community Cloud checks repositories out under /mount/src
+    return PROJECT_DIR.as_posix().startswith("/mount/src")
+
+
+def _get_vector_store_config(embed_dims):
+    config = {
+        "collection_name": "recallai_memories",
+        "embedding_model_dims": embed_dims,
+    }
+    url = _get_secret("QDRANT_URL")
+    if url:
+        config.update(url=url, api_key=_get_secret("QDRANT_API_KEY"))
+    else:
+        config.update(path=str(DATA_DIR / "qdrant"), on_disk=True)
+    return {"provider": "qdrant", "config": config}
+
+
 def get_api_key(provider):
     if provider == "groq":
         return _get_secret("GROQ_API_KEY")
@@ -155,7 +176,7 @@ def get_mem0_config(settings=None):
         "groq": {
             "provider": "groq",
             "config": {
-                "model": settings.get("groq_model", "llama-3.3-70b-versatile"),
+                "model": settings.get("groq_model", "openai/gpt-oss-120b"),
                 "temperature": 0.1,
                 "max_tokens": 1500,
             },
@@ -182,15 +203,7 @@ def get_mem0_config(settings=None):
     return {
         "llm": llm_configs.get(provider, llm_configs["groq"]),
         "embedder": embedder_config,
-        "vector_store": {
-            "provider": "qdrant",
-            "config": {
-                "collection_name": "recallai_memories",
-                "path": str(DATA_DIR / "qdrant"),
-                "on_disk": True,
-                "embedding_model_dims": embed_dims,
-            },
-        },
+        "vector_store": _get_vector_store_config(embed_dims),
     }
 
 
@@ -206,7 +219,7 @@ def get_chat_config(settings=None):
         "groq": {
             "api_key": _get_secret("GROQ_API_KEY"),
             "base_url": "https://api.groq.com/openai/v1",
-            "model": settings.get("groq_model", "llama-3.3-70b-versatile"),
+            "model": settings.get("groq_model", "openai/gpt-oss-120b"),
         },
         "openai": {
             "api_key": _get_secret("OPENAI_API_KEY"),

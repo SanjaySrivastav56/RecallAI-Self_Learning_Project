@@ -4,15 +4,17 @@ import logging
 from datetime import datetime
 from config import (
     load_settings,
-    get_mem0_config,
     get_chat_config,
     check_provider_ready,
     LLM_PROVIDER_INFO,
-    DATA_DIR,
 )
-from memory_manager import MemoryManager
 from chat_engine import ChatEngine
-from conversation_store import ConversationStore
+from services import (
+    current_user_id,
+    get_conversation_store,
+    get_memory_manager,
+    render_memory_code_input,
+)
 
 logging.basicConfig(level=logging.WARNING)
 
@@ -212,21 +214,10 @@ st.markdown(
 # ---------------------------------------------------------------------------
 
 @st.cache_resource
-def _init_memory_manager(_config_key):
-    settings = load_settings()
-    return MemoryManager(get_mem0_config(settings))
-
-
-@st.cache_resource
 def _init_chat_engine(_config_key):
     settings = load_settings()
     cfg = get_chat_config(settings)
     return ChatEngine(**cfg)
-
-
-@st.cache_resource
-def _init_conversation_store():
-    return ConversationStore(str(DATA_DIR / "conversations.db"))
 
 
 def _config_fingerprint():
@@ -247,7 +238,7 @@ if "last_memory_count" not in st.session_state:
 
 settings = load_settings()
 provider = settings["llm_provider"]
-user_id = settings.get("user_id", "default_user")
+user_id = current_user_id()
 
 
 # ---------------------------------------------------------------------------
@@ -267,13 +258,15 @@ with st.sidebar:
 
     if st.button("✨ New Conversation", use_container_width=True, type="primary"):
         if st.session_state.messages:
-            cs_temp = _init_conversation_store()
+            cs_temp = get_conversation_store()
             cs_temp.save_conversation(
-                st.session_state.conversation_id, st.session_state.messages
+                st.session_state.conversation_id, st.session_state.messages, user_id
             )
         st.session_state.conversation_id = str(uuid.uuid4())
         st.session_state.messages = []
         st.rerun()
+
+    render_memory_code_input()
 
     # Provider readiness check (we do this early to show stats)
     ready, ready_msg = check_provider_ready(provider)
@@ -284,8 +277,7 @@ with st.sidebar:
 
     if ready:
         try:
-            fingerprint = _config_fingerprint()
-            mm = _init_memory_manager(fingerprint)
+            mm = get_memory_manager()
             mem_count = len(mm.get_all_memories(user_id)) if mm.available else 0
             st.session_state.last_memory_count = mem_count
         except Exception:
@@ -311,8 +303,8 @@ with st.sidebar:
 
     st.markdown("##### Recent Conversations")
 
-    cs = _init_conversation_store()
-    conversations = cs.get_conversations(limit=15)
+    cs = get_conversation_store()
+    conversations = cs.get_conversations(user_id, limit=15)
     if not conversations:
         st.caption("No past conversations yet.")
     for conv in conversations:
@@ -324,7 +316,7 @@ with st.sidebar:
         ):
             if st.session_state.messages:
                 cs.save_conversation(
-                    st.session_state.conversation_id, st.session_state.messages
+                    st.session_state.conversation_id, st.session_state.messages, user_id
                 )
             st.session_state.conversation_id = conv["id"]
             st.session_state.messages = cs.get_messages(conv["id"])
@@ -357,7 +349,7 @@ if not ready:
 # Initialise services
 fingerprint = _config_fingerprint()
 try:
-    mm = _init_memory_manager(fingerprint)
+    mm = get_memory_manager()
     ce = _init_chat_engine(fingerprint)
 except Exception as e:
     st.error(f"Failed to start services: {e}")
@@ -388,6 +380,9 @@ if not mm.available:
         f"Error: {getattr(mm, 'init_error', 'unknown')}"
     )
 
+if "memory_notice" in st.session_state:
+    st.toast(st.session_state.pop("memory_notice"))
+
 # Render existing messages
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
@@ -414,16 +409,23 @@ if prompt := st.chat_input("Type your message..."):
 
     st.session_state.messages.append({"role": "assistant", "content": response})
 
-    # Store the exchange in memory (runs in background via Mem0)
-    mm.add_memory(
+    # Store the exchange and report only what Mem0 actually changed
+    result = mm.add_memory(
         [
             {"role": "user", "content": prompt},
             {"role": "assistant", "content": response},
         ],
         user_id=user_id,
     )
+    changes = (result or {}).get("results", [])
+    if changes:
+        st.session_state.memory_notice = "Memory saved: " + "; ".join(
+            c.get("memory", "") for c in changes
+        )
 
     # Persist conversation
     cs.save_conversation(
-        st.session_state.conversation_id, st.session_state.messages
+        st.session_state.conversation_id, st.session_state.messages, user_id
     )
+    if changes:
+        st.rerun()

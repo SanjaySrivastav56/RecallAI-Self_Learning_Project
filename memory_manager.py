@@ -29,7 +29,7 @@ class MemoryManager:
         if not self.available:
             return []
         try:
-            results = self.memory.search(query=query, user_id=user_id, limit=limit)
+            results = self.memory.search(query, filters={"user_id": user_id}, top_k=limit)
             return self._normalize_results(results)
         except Exception as e:
             logger.error("Failed to search memories: %s", e)
@@ -39,7 +39,7 @@ class MemoryManager:
         if not self.available:
             return []
         try:
-            results = self.memory.get_all(user_id=user_id)
+            results = self.memory.get_all(filters={"user_id": user_id}, top_k=1000)
             return self._normalize_results(results)
         except Exception as e:
             logger.error("Failed to get all memories: %s", e)
