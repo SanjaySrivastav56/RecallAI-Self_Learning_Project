@@ -5,6 +5,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Mem0 sends anonymous usage telemetry by default, and keeps its own local
+# Qdrant store for it at ~/.mem0/migrations_qdrant - shared across restarts
+# and unrelated to this app's own memory storage. On a host that hard-kills
+# the process (Streamlit Cloud), that store's lock file can get stuck and
+# break memory for everyone. Must be set before `mem0` is first imported.
+os.environ.setdefault("MEM0_TELEMETRY", "False")
+
 PROJECT_DIR = Path(__file__).parent
 DATA_DIR = PROJECT_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
