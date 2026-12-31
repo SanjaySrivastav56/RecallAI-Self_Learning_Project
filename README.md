@@ -62,9 +62,9 @@ Step by step, when you send a message:
 1. The app first checks Qdrant for any memories related to what you just said.
 2. Those memories, plus your recent chat history, get added to the prompt sent to the LLM.
 3. The LLM replies using that context, so the answer can reference things you told it before.
-4. If your message had something like "remember this," Mem0 reads the exchange, pulls out the actual fact, and either stores it as new or updates an existing memory if it's a correction.
+4. If your message had something like "remember this" or "save this," that message gets stored as a memory straight away.
 
-That last part is deliberate. Early on, I had it try to extract a memory from every single message, and it both wasted API calls and occasionally hit Groq's free-tier rate limit. Now it only runs that extraction step when you ask for it.
+That last part is deliberate, and it changed twice while I was building this. First version: it tried to pull a memory out of every single message automatically, using the LLM to decide what mattered. That wasted a lot of API calls on messages with nothing worth saving. Second version: only run that AI-based extraction when you explicitly ask for it. That cut down the calls, but I found out Mem0's own extraction step sends a long built-in instruction prompt to the LLM every time (thousands of tokens on its own), which was bigger than Groq's free-tier limit and made the save fail silently. So the current version skips the AI step entirely: when you say "remember this," it stores your message directly, with no extra LLM call in between. Less clever than automatic fact extraction, but it actually works reliably on a free account, and it's honest about what it's doing.
 
 ### Why these particular tools
 
@@ -142,7 +142,7 @@ ollama pull nomic-embed-text
 
 This is the part I learned the most from, so I'll explain it plainly instead of just listing library names.
 
-**Mem0** sits between the app and the database. When the app tells Mem0 "here's a message, figure out if there's anything worth remembering," Mem0 sends that message to the LLM with its own instructions, asking it to pull out any fact (like "the user's name is Sanjay" or "the user likes hiking"). It then checks whether that fact already exists in some form, and if it does, it updates it instead of creating a second copy. If it doesn't, it saves it as new. This is why you don't end up with the same fact stored five times.
+**Mem0** sits between the app and the database. It can work two ways. It can send your message to the LLM with its own instructions and ask it to pull out the actual fact (like turning "I really love hiking on weekends" into "user enjoys hiking"), checking first whether something similar is already stored so it updates instead of duplicating. Or it can just store the message as-is, with no LLM step at all. This app uses the second mode: since memory is only saved when you explicitly ask for it, there's no real need for the AI to guess what's worth keeping, and skipping that step also avoids an LLM call that was big enough on its own to trip Groq's free-tier limit.
 
 **Qdrant** is where those facts actually live, but not as plain text. Each memory gets converted into a long list of numbers (a vector) that represents its meaning. When you ask a question later, your question also gets converted into a vector, and Qdrant finds which stored memories are mathematically closest to it. That's how it can match "what's my favourite food" to a memory saved as "I enjoy pizza," even though the words don't overlap.
 
@@ -209,11 +209,12 @@ Results get written to `evaluation/eval_results.json`, so the numbers in there a
 
 ## Honest limitations
 
-- How good the memory extraction is depends on the LLM. Smaller/free models occasionally miss a fact a bigger model would have caught.
+- Memory is stored as-is, exactly as you phrased it, not rewritten into a tidy fact. Say "remember I like pizza" and that's the literal text that gets saved and searched later.
+- Because there's no AI step deciding whether something's a duplicate, asking it to remember the same thing twice creates two separate entries. You can clean these up from the Memory Dashboard.
 - Groq's free tier has a request-rate limit, so very fast back-to-back messages can occasionally get throttled.
 - If you switch between embedding providers (say, from the free local one to OpenAI's), old memories won't be compatible, because they're stored as different-sized vectors. You'd need to clear them.
 - The free local embedding model downloads about 100MB the first time the app starts, which adds a short delay on first run.
-- On the free online hosting, long-term memory isn't guaranteed to survive indefinitely between restarts. For reliable memory that lasts, run it locally.
+- On the free online hosting, memory is kept in-process rather than written to disk, specifically to dodge a Streamlit Cloud restart bug that otherwise corrupted the database. That means it resets whenever the app restarts or goes to sleep from inactivity. For memory that actually lasts, run it locally.
 
 ---
 
