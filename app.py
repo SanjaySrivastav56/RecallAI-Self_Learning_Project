@@ -420,19 +420,23 @@ if prompt := st.chat_input("Type your message..."):
 
     st.session_state.messages.append({"role": "assistant", "content": response})
 
-    # Only ask Mem0 to extract/save a memory when the user explicitly asked
-    # for it (e.g. "remember this"). Saves API calls and avoids hitting the
-    # free-tier rate limit on messages that have nothing worth storing.
+    # Only save a memory when the user explicitly asked for it (e.g.
+    # "remember this"). We also skip Mem0's LLM-based fact extraction here
+    # (infer=False): its built-in extraction prompt alone is around 8,000
+    # tokens, which is bigger than Groq's free-tier per-minute token limit
+    # and makes every save fail. Storing the message directly costs no LLM
+    # call at all, so it can't hit that limit.
     changes = []
     if _wants_memory_save(prompt):
         result = mm.add_memory(
-            [
-                {"role": "user", "content": prompt},
-                {"role": "assistant", "content": response},
-            ],
+            [{"role": "user", "content": prompt}],
             user_id=user_id,
+            infer=False,
         )
-        changes = (result or {}).get("results", [])
+        if isinstance(result, dict):
+            changes = result.get("results", [])
+        elif isinstance(result, list):
+            changes = result
     if changes:
         st.session_state.memory_notice = "Memory saved: " + "; ".join(
             c.get("memory", "") for c in changes

@@ -16,11 +16,11 @@ class MemoryManager:
             self.memory = None
             self.init_error = str(e)
 
-    def add_memory(self, messages, user_id):
+    def add_memory(self, messages, user_id, infer=True):
         if not self.available:
             return None
         try:
-            return self.memory.add(messages, user_id=user_id)
+            return self.memory.add(messages, user_id=user_id, infer=infer)
         except Exception as e:
             logger.error("Failed to add memory: %s", e)
             return None
