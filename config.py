@@ -113,6 +113,13 @@ def _get_vector_store_config(embed_dims):
     url = _get_secret("QDRANT_URL")
     if url:
         config.update(url=url, api_key=_get_secret("QDRANT_API_KEY"))
+    elif is_public_mode():
+        # On-disk local Qdrant keeps a lock file that a hard container
+        # restart (as Streamlit Cloud does) can leave stuck, breaking every
+        # future boot. Hosted memory isn't guaranteed to survive a restart
+        # anyway without Qdrant Cloud, so in-memory storage costs nothing
+        # real here and removes the lock problem entirely.
+        config.update(path=":memory:")
     else:
         config.update(path=str(DATA_DIR / "qdrant"), on_disk=True)
     return {"provider": "qdrant", "config": config}
