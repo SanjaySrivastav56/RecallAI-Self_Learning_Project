@@ -4,7 +4,10 @@ A personal AI assistant that remembers useful information across conversations a
 
 Built with Python, Streamlit, Mem0, and Qdrant.
 
-🌐 **[Live Project Showcase](https://sanjaysrivastav56.github.io/RecallAI-Self_Learning_Project/)**
+🚀 **[Try RecallAI Now — Live Demo](https://recallai-sanjay.streamlit.app/)**
+This chatbot is running online right now. Click the link above and start chatting — no installation needed. Works on laptop, phone, or any device with a browser.
+
+🌐 **[Project Showcase Page](https://sanjaysrivastav56.github.io/RecallAI-Self_Learning_Project/)**
 
 ---
 
