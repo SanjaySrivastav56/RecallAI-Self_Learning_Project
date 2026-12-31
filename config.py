@@ -176,9 +176,12 @@ def get_mem0_config(settings=None):
         "groq": {
             "provider": "groq",
             "config": {
-                "model": settings.get("groq_model", "openai/gpt-oss-120b"),
+                # Deliberately not settings["groq_model"]: fact-extraction prompts are
+                # long, and the 120b chat model's free-tier token budget (TPM) is too
+                # small for them, causing Groq to reject the request with a 413.
+                "model": "openai/gpt-oss-20b",
                 "temperature": 0.1,
-                "max_tokens": 1500,
+                "max_tokens": 500,
             },
         },
         "openai": {

@@ -225,6 +225,17 @@ def _config_fingerprint():
     return f"{s['llm_provider']}_{s.get('groq_model','')}_{s.get('openai_model','')}_{s.get('ollama_model','')}"
 
 
+MEMORY_TRIGGERS = (
+    "remember", "save this", "save that", "save it", "don't forget",
+    "dont forget", "keep this in mind", "note this down", "memorize",
+)
+
+
+def _wants_memory_save(text):
+    lowered = text.lower()
+    return any(trigger in lowered for trigger in MEMORY_TRIGGERS)
+
+
 # ---------------------------------------------------------------------------
 # Session state defaults
 # ---------------------------------------------------------------------------
@@ -365,7 +376,7 @@ st.markdown(
     f"""
     <div class="chat-header">
         <h2>💬 Chat with RecallAI</h2>
-        <p>Ask me anything — I learn and remember across conversations.</p>
+        <p>Ask me anything. Say "remember this" or "save this" when you want me to store something long-term.</p>
         <div class="memory-badge{mem_class}">
             {"🟢" if mm.available else "🟡"} {mem_label}
         </div>
@@ -409,15 +420,19 @@ if prompt := st.chat_input("Type your message..."):
 
     st.session_state.messages.append({"role": "assistant", "content": response})
 
-    # Store the exchange and report only what Mem0 actually changed
-    result = mm.add_memory(
-        [
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": response},
-        ],
-        user_id=user_id,
-    )
-    changes = (result or {}).get("results", [])
+    # Only ask Mem0 to extract/save a memory when the user explicitly asked
+    # for it (e.g. "remember this"). Saves API calls and avoids hitting the
+    # free-tier rate limit on messages that have nothing worth storing.
+    changes = []
+    if _wants_memory_save(prompt):
+        result = mm.add_memory(
+            [
+                {"role": "user", "content": prompt},
+                {"role": "assistant", "content": response},
+            ],
+            user_id=user_id,
+        )
+        changes = (result or {}).get("results", [])
     if changes:
         st.session_state.memory_notice = "Memory saved: " + "; ".join(
             c.get("memory", "") for c in changes
